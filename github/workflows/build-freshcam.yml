@@ -1,0 +1,56 @@
+name: Build Reno14 FreshCam v34 APK
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Prepare Android SDK & Licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          export ANDROID_HOME="$SDK_ROOT"
+          mkdir -p "$SDK_ROOT/licenses"
+          printf "8933bad161af4178b1185d1a37fbf41ea5269c55
+" > "$SDK_ROOT/licenses/android-sdk-license"
+          printf "d56f5187479451eabf01fb78af6dfcb131a6481e
+" > "$SDK_ROOT/licenses/android-sdk-license"
+          printf "24333f8a63b6825ea9c5514f83c2829b004d1fee
+" > "$SDK_ROOT/licenses/android-sdk-license"
+          printf "84831b9409646a918e30573bab4c9c91346d8abd
+" > "$SDK_ROOT/licenses/android-sdk-preview-license"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure TFLite model is in app assets
+        run: |
+          mkdir -p app/src/main/assets
+          if [ -f "pl_f28b5.tflite" ] && [ ! -f "app/src/main/assets/pl_f28b5.tflite" ]; then
+            cp pl_f28b5.tflite app/src/main/assets/pl_f28b5.tflite
+          fi
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build Debug APK (v34)
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreshCam-Reno14-v34-APK
+          path: app/build/outputs/apk/debug/*.apk
