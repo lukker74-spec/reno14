@@ -1,4 +1,4 @@
-name: Build Reno14 FreshCam v34 APK
+name: Build Reno14 FreshCam v35 APK
 
 on:
   push:
@@ -42,11 +42,13 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Build Debug APK (v34)
+      - name: Build Debug APK (v35)
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FreshCam-Reno14-v34-APK
+          name: FreshCam-Reno14-v35-APK
           path: app/build/outputs/apk/debug/*.apk
+
+
